@@ -1,0 +1,34 @@
+# Maintainer: Nixel OS <dev@nixelos.org>
+pkgname=vortex-browser
+pkgver=1.0.0
+pkgrel=1
+pkgdesc="Vortex — Sleek, animated PySide6 web browser for Nixel OS (Arch Linux + Hyprland + HyDE)"
+arch=('any')
+url="https://nixelos.org"
+license=('MIT')
+depends=('python' 'pyside6' 'qt6-webengine')
+source=()
+sha256sums=()
+
+package() {
+    local srcdir="${startdir}"
+
+    # Executable launcher
+    install -Dm755 "${srcdir}/bin/vortex" "${pkgdir}/usr/bin/vortex"
+
+    # Python package
+    install -dm755 "${pkgdir}/usr/lib/nixelos/vortex/vortex/assets"
+    install -Dm644 "${srcdir}/vortex/__init__.py" "${pkgdir}/usr/lib/nixelos/vortex/vortex/__init__.py"
+    install -Dm644 "${srcdir}/vortex/app.py" "${pkgdir}/usr/lib/nixelos/vortex/vortex/app.py"
+    install -Dm644 "${srcdir}/vortex/animations.py" "${pkgdir}/usr/lib/nixelos/vortex/vortex/animations.py"
+    install -Dm644 "${srcdir}/vortex/shield.py" "${pkgdir}/usr/lib/nixelos/vortex/vortex/shield.py"
+    install -Dm644 "${srcdir}/vortex/command_palette.py" "${pkgdir}/usr/lib/nixelos/vortex/vortex/command_palette.py"
+    install -Dm644 "${srcdir}/vortex/window.py" "${pkgdir}/usr/lib/nixelos/vortex/vortex/window.py"
+    install -Dm644 "${srcdir}/vortex/browser_tab.py" "${pkgdir}/usr/lib/nixelos/vortex/vortex/browser_tab.py"
+    install -Dm644 "${srcdir}/vortex/style.qss" "${pkgdir}/usr/lib/nixelos/vortex/vortex/style.qss"
+    install -Dm644 "${srcdir}/vortex/assets/newtab.html" "${pkgdir}/usr/lib/nixelos/vortex/vortex/assets/newtab.html"
+
+    # Desktop entry and icon
+    install -Dm644 "${srcdir}/data/org.nixelos.Vortex.desktop" "${pkgdir}/usr/share/applications/org.nixelos.Vortex.desktop"
+    install -Dm644 "${srcdir}/data/org.nixelos.Vortex.svg" "${pkgdir}/usr/share/icons/hicolor/scalable/apps/org.nixelos.Vortex.svg"
+}

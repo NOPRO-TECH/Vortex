@@ -1,0 +1,493 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>New Tab — Vortex</title>
+  <style>
+    :root {
+      --bg: #f7f8f5;
+      --bg-subtle: #eff2eb;
+      --surface: rgba(255, 255, 255, 0.84);
+      --surface-hover: #ffffff;
+      --border: rgba(0, 0, 0, 0.08);
+      --border-hover: rgba(91, 122, 89, 0.35);
+      --text: #2c332b;
+      --muted: #6b7468;
+      --accent: #5b7a59;
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+
+    body {
+      background: linear-gradient(180deg, var(--bg) 0%, var(--bg-subtle) 100%);
+      color: var(--text);
+      font-family: -apple-system, BlinkMacSystemFont, "Inter", "Segoe UI", Roboto, sans-serif;
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      overflow: hidden;
+      position: relative;
+    }
+
+    .bg-layer {
+      position: fixed;
+      inset: -16px;
+      background-size: cover;
+      background-position: center;
+      background-repeat: no-repeat;
+      opacity: 0;
+      transform: scale(1.04);
+      transition: opacity 0.6s cubic-bezier(0.22, 1, 0.36, 1), transform 0.7s cubic-bezier(0.22, 1, 0.36, 1);
+      pointer-events: none;
+      z-index: 0;
+    }
+
+    .bg-layer.active {
+      opacity: 1;
+      transform: scale(1);
+    }
+
+    .bg-overlay {
+      position: fixed;
+      inset: 0;
+      background: rgba(245, 241, 232, 0.25);
+      pointer-events: none;
+      opacity: 0;
+      transition: opacity 0.25s ease;
+      z-index: 0;
+    }
+    body.has-custom-bg.use-overlay .bg-overlay { opacity: 1; }
+
+    .container {
+      position: relative;
+      z-index: 1;
+      width: 100%;
+      max-width: 600px;
+      padding: 32px 24px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 28px;
+    }
+
+    @keyframes fadeUp {
+      from { opacity: 0; transform: translateY(10px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    /* Animated Digital Clock */
+    .clock-card {
+      text-align: center;
+      opacity: 0;
+      animation: fadeUp 0.55s cubic-bezier(0.22, 1, 0.36, 1) 0.04s forwards;
+    }
+
+    .clock-digits {
+      display: inline-flex;
+      align-items: baseline;
+      gap: 4px;
+      font-size: 62px;
+      font-weight: 600;
+      letter-spacing: -2px;
+      color: #1f241e;
+      line-height: 1;
+    }
+
+    .colon {
+      color: var(--accent);
+      animation: pulseColon 1.6s ease-in-out infinite;
+    }
+    @keyframes pulseColon {
+      0%, 100% { opacity: 1; }
+      50% { opacity: 0.35; }
+    }
+
+    .sec-pill {
+      font-size: 16px;
+      font-weight: 500;
+      color: var(--accent);
+      margin-left: 6px;
+      letter-spacing: 0;
+    }
+
+    .sec-bar-track {
+      width: 140px;
+      height: 3px;
+      background: rgba(0, 0, 0, 0.07);
+      border-radius: 999px;
+      margin: 10px auto 8px auto;
+      overflow: hidden;
+    }
+
+    .sec-bar-fill {
+      height: 100%;
+      width: 0%;
+      background: var(--accent);
+      border-radius: 999px;
+      transition: width 0.35s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+
+    .date {
+      font-size: 13px;
+      color: var(--muted);
+      letter-spacing: 0.3px;
+    }
+
+    .search-box {
+      width: 100%;
+      opacity: 0;
+      animation: fadeUp 0.55s cubic-bezier(0.22, 1, 0.36, 1) 0.14s forwards;
+    }
+
+    .search-form {
+      display: flex;
+      align-items: center;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 6px 16px;
+      backdrop-filter: blur(12px);
+      transition: border-color 0.2s ease, background-color 0.2s ease, box-shadow 0.2s ease;
+    }
+
+    .search-form:focus-within {
+      border-color: var(--accent);
+      background: var(--surface-hover);
+      box-shadow: 0 4px 16px rgba(91, 122, 89, 0.12);
+    }
+
+    .search-icon { color: var(--muted); font-size: 15px; margin-right: 12px; user-select: none; }
+    .search-input {
+      flex: 1; background: transparent; border: none; outline: none;
+      color: var(--text); font-size: 14px; padding: 10px 0;
+    }
+    .search-input::placeholder { color: var(--muted); }
+
+    .bottom-left {
+      position: fixed;
+      bottom: 18px;
+      left: 22px;
+      z-index: 2;
+      display: flex;
+      gap: 8px;
+    }
+
+    .pill-btn {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 6px 12px;
+      font-size: 12px;
+      color: var(--muted);
+      cursor: pointer;
+      backdrop-filter: blur(10px);
+      transition: all 0.18s ease;
+    }
+    .pill-btn:hover {
+      background: var(--surface-hover);
+      color: var(--text);
+      border-color: var(--border-hover);
+    }
+
+    .nixel-badge {
+      position: fixed;
+      bottom: 18px;
+      right: 22px;
+      z-index: 1;
+      font-size: 11px;
+      color: var(--muted);
+      letter-spacing: 0.5px;
+    }
+    .nixel-badge span { color: var(--accent); font-weight: 600; }
+
+    /* Settings Modal */
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      background: rgba(0, 0, 0, 0.22);
+      backdrop-filter: blur(4px);
+      display: none;
+      align-items: center;
+      justify-content: center;
+      z-index: 20;
+    }
+    .modal-backdrop.open { display: flex; }
+
+    .modal {
+      background: #ffffff;
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      width: 92%;
+      max-width: 520px;
+      padding: 20px;
+      box-shadow: 0 18px 48px rgba(0, 0, 0, 0.12);
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+      max-height: 85vh;
+    }
+    .modal-header { display: flex; justify-content: space-between; align-items: center; }
+    .modal-header h2 { font-size: 15px; font-weight: 600; color: #1f241e; }
+    .close-modal {
+      background: transparent; border: none; font-size: 16px;
+      color: var(--muted); cursor: pointer; padding: 4px 8px; border-radius: 6px;
+    }
+    .close-modal:hover { background: #f2f4ef; color: #1f241e; }
+    .field-label { font-size: 12px; font-weight: 500; color: var(--muted); margin-bottom: 4px; display: block; }
+    .row { display: flex; gap: 8px; }
+    .input {
+      flex: 1; background: #f4f6f1; border: 1px solid var(--border);
+      border-radius: 8px; padding: 8px 10px; font-size: 13px; color: var(--text); outline: none;
+    }
+    .input:focus { border-color: var(--accent); background: #ffffff; }
+    .btn {
+      background: var(--accent); color: #ffffff; border: none;
+      border-radius: 8px; padding: 8px 14px; font-size: 12.5px; font-weight: 500; cursor: pointer;
+    }
+    .btn:hover { opacity: 0.92; }
+    .btn-ghost { background: #f2f4ef; color: var(--text); }
+    .results-grid {
+      display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px;
+      overflow-y: auto; max-height: 220px; padding-right: 4px;
+    }
+    .thumb {
+      width: 100%; height: 82px; object-fit: cover; border-radius: 8px;
+      border: 2px solid transparent; cursor: pointer; background: #f2f4ef;
+      transition: transform 0.15s ease, border-color 0.15s ease;
+    }
+    .thumb:hover { transform: scale(1.03); border-color: var(--accent); }
+    .status-msg { font-size: 12px; color: var(--muted); }
+  </style>
+</head>
+<body>
+  <div class="bg-layer" id="bgLayerA"></div>
+  <div class="bg-layer" id="bgLayerB"></div>
+  <div class="bg-overlay"></div>
+
+  <div class="container">
+    <div class="clock-card">
+      <div class="clock-digits">
+        <span id="hh">00</span><span class="colon">:</span><span id="mm">00</span>
+        <span class="sec-pill" id="ss">00</span>
+      </div>
+      <div class="sec-bar-track"><div class="sec-bar-fill" id="secBar"></div></div>
+      <div class="date" id="date">Loading...</div>
+    </div>
+
+    <div class="search-box">
+      <form class="search-form" id="searchForm">
+        <span class="search-icon">⌕</span>
+        <input
+          type="text"
+          class="search-input"
+          id="searchInput"
+          placeholder="Search DuckDuckGo or enter a URL..."
+          autocomplete="off"
+          autofocus
+        />
+      </form>
+    </div>
+  </div>
+
+  <div class="bottom-left">
+    <button class="pill-btn" id="cycleWallpaperBtn" title="Cycle Wallpaper">🖼 Wallpaper</button>
+    <button class="pill-btn" id="openSettings">⚙ Customize</button>
+  </div>
+  <div class="nixel-badge"><span>Nixel OS</span> · Vortex</div>
+
+  <div class="modal-backdrop" id="settingsModal">
+    <div class="modal">
+      <div class="modal-header">
+        <h2>Homepage Background</h2>
+        <button class="close-modal" id="closeSettings">✕</button>
+      </div>
+      <div>
+        <span class="field-label">Search Images & GIFs</span>
+        <div class="row">
+          <input type="text" class="input" id="mediaQuery" placeholder="e.g. matcha, forest, minimal, anime..." />
+          <button class="btn" id="searchMediaBtn">Search</button>
+        </div>
+      </div>
+      <div class="status-msg" id="searchStatus">Search Wikimedia Commons for images & GIFs, or paste a URL below.</div>
+      <div class="results-grid" id="resultsGrid"></div>
+      <div>
+        <span class="field-label">Direct Image / GIF URL</span>
+        <div class="row">
+          <input type="text" class="input" id="bgUrlInput" placeholder="https://example.com/wallpaper.gif" />
+          <button class="btn" id="applyUrlBtn">Apply</button>
+        </div>
+      </div>
+      <div class="row" style="justify-content: space-between; align-items: center;">
+        <label style="display: flex; align-items: center; gap: 8px; font-size: 12.5px; color: var(--text); cursor: pointer;">
+          <input type="checkbox" id="overlayToggle" />
+          Soften wallpaper with warm tint
+        </label>
+      </div>
+      <div class="row" style="justify-content: space-between; align-items: center;">
+        <label class="btn btn-ghost" style="cursor: pointer;">
+          Upload Local File
+          <input type="file" id="bgFileInput" accept="image/*,.gif" style="display: none;" />
+        </label>
+        <button class="btn btn-ghost" id="resetBgBtn">Reset to Default</button>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    const BG_KEY = "vortex_newtab_bg";
+    const WP_IDX_KEY = "vortex_wp_idx";
+    const OVERLAY_KEY = "vortex_bg_overlay";
+    let localWallpapers = [];
+    let activeLayer = "A";
+
+    const overlayToggle = document.getElementById("overlayToggle");
+    const useOverlay = localStorage.getItem(OVERLAY_KEY) === "true";
+    overlayToggle.checked = useOverlay;
+    if (useOverlay) document.body.classList.add("use-overlay");
+
+    overlayToggle.onchange = () => {
+      const on = overlayToggle.checked;
+      document.body.classList.toggle("use-overlay", on);
+      localStorage.setItem(OVERLAY_KEY, String(on));
+    };
+
+    function applyBackground(src) {
+      const layerA = document.getElementById("bgLayerA");
+      const layerB = document.getElementById("bgLayerB");
+
+      if (!src) {
+        layerA.classList.remove("active");
+        layerB.classList.remove("active");
+        document.body.classList.remove("has-custom-bg");
+        localStorage.removeItem(BG_KEY);
+        return;
+      }
+
+      const nextLayer = activeLayer === "A" ? layerB : layerA;
+      const prevLayer = activeLayer === "A" ? layerA : layerB;
+
+      const loader = new Image();
+      loader.onload = () => {
+        nextLayer.style.backgroundImage = `url("${src}")`;
+        requestAnimationFrame(() => {
+          nextLayer.classList.add("active");
+          prevLayer.classList.remove("active");
+        });
+        activeLayer = activeLayer === "A" ? "B" : "A";
+        document.body.classList.add("has-custom-bg");
+        localStorage.setItem(BG_KEY, src);
+      };
+      loader.src = src;
+    }
+
+    window.setVortexWallpapers = function(list) {
+      localWallpapers = Array.isArray(list) ? list : [];
+      if (localWallpapers.length > 0 && !localStorage.getItem(BG_KEY)) {
+        const idx = parseInt(localStorage.getItem(WP_IDX_KEY) || "0", 10) % localWallpapers.length;
+        applyBackground(localWallpapers[idx]);
+      }
+    };
+
+    const savedBg = localStorage.getItem(BG_KEY);
+    if (savedBg) applyBackground(savedBg);
+
+    document.getElementById("cycleWallpaperBtn").onclick = () => {
+      if (localWallpapers.length === 0) {
+        document.getElementById("settingsModal").classList.add("open");
+        return;
+      }
+      const next = (parseInt(localStorage.getItem(WP_IDX_KEY) || "0", 10) + 1) % localWallpapers.length;
+      localStorage.setItem(WP_IDX_KEY, String(next));
+      applyBackground(localWallpapers[next]);
+    };
+
+    function updateClock() {
+      const now = new Date();
+      document.getElementById("hh").textContent = String(now.getHours()).padStart(2, "0");
+      document.getElementById("mm").textContent = String(now.getMinutes()).padStart(2, "0");
+      const sec = now.getSeconds();
+      document.getElementById("ss").textContent = String(sec).padStart(2, "0");
+      document.getElementById("secBar").style.width = `${(sec / 59) * 100}%`;
+      document.getElementById("date").textContent = now.toLocaleDateString(undefined, {
+        weekday: "long", month: "short", day: "numeric",
+      });
+    }
+    updateClock();
+    setInterval(updateClock, 1000);
+
+    document.getElementById("searchForm").addEventListener("submit", (e) => {
+      e.preventDefault();
+      const q = document.getElementById("searchInput").value.trim();
+      if (!q) return;
+      if (/^https?:\/\//i.test(q) || (/^[a-z0-9.-]+\.[a-z]{2,}$/i.test(q) && !q.includes(" "))) {
+        window.location.href = /^https?:\/\//i.test(q) ? q : `https://${q}`;
+      } else {
+        window.location.href = `https://duckduckgo.com/?q=${encodeURIComponent(q)}`;
+      }
+    });
+
+    const modal = document.getElementById("settingsModal");
+    document.getElementById("openSettings").onclick = () => modal.classList.add("open");
+    document.getElementById("closeSettings").onclick = () => modal.classList.remove("open");
+    modal.onclick = (e) => { if (e.target === modal) modal.classList.remove("open"); };
+
+    document.getElementById("applyUrlBtn").onclick = () => {
+      const val = document.getElementById("bgUrlInput").value.trim();
+      if (val) applyBackground(val);
+    };
+
+    document.getElementById("resetBgBtn").onclick = () => {
+      applyBackground("");
+      document.getElementById("bgUrlInput").value = "";
+    };
+
+    document.getElementById("bgFileInput").onchange = (e) => {
+      const file = e.target.files[0];
+      if (!file) return;
+      const reader = new FileReader();
+      reader.onload = () => applyBackground(reader.result);
+      reader.readAsDataURL(file);
+    };
+
+    async function searchMedia() {
+      const q = document.getElementById("mediaQuery").value.trim();
+      if (!q) return;
+      const status = document.getElementById("searchStatus");
+      const grid = document.getElementById("resultsGrid");
+      status.textContent = "Searching...";
+      grid.innerHTML = "";
+      try {
+        const url = `https://commons.wikimedia.org/w/api.php?action=query&generator=search&gsrnamespace=6&gsrsearch=${encodeURIComponent(q)}&gsrlimit=12&prop=imageinfo&iiprop=url|mime&iiurlwidth=320&format=json&origin=*`;
+        const res = await fetch(url);
+        const data = await res.json();
+        const pages = data?.query?.pages ? Object.values(data.query.pages) : [];
+        const imgs = pages.filter(p => p.imageinfo && p.imageinfo[0] && /^image\/(jpeg|png|webp|gif)/.test(p.imageinfo[0].mime));
+        if (!imgs.length) { status.textContent = "No images found. Try another keyword."; return; }
+        status.textContent = "Click any image or GIF to set as background:";
+        imgs.forEach(p => {
+          const info = p.imageinfo[0];
+          const img = document.createElement("img");
+          img.className = "thumb";
+          img.src = info.thumburl || info.url;
+          img.title = p.title.replace("File:", "");
+          img.onclick = () => {
+            applyBackground(info.url);
+            document.getElementById("bgUrlInput").value = info.url;
+          };
+          grid.appendChild(img);
+        });
+      } catch (err) {
+        status.textContent = "Search failed (check internet connection).";
+      }
+    }
+
+    document.getElementById("searchMediaBtn").onclick = searchMedia;
+    document.getElementById("mediaQuery").addEventListener("keydown", (e) => {
+      if (e.key === "Enter") { e.preventDefault(); searchMedia(); }
+    });
+  </script>
+</body>
+</html>

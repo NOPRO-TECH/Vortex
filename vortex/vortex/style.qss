@@ -1,0 +1,296 @@
+/* Vortex Browser — Clean White & Subtle Matcha QSS */
+
+* {
+    font-family: "Inter", "Segoe UI", "Noto Sans", sans-serif;
+    color: #2c332b;
+}
+
+QMainWindow, QWidget#MainContainer {
+    background-color: #f5f1e8;
+    border: 1px solid rgba(46, 43, 38, 0.1);
+    border-radius: 10px;
+}
+
+/* Top Tab & Title Strip */
+QWidget#TitleBar {
+    background-color: #ede8de;
+    border-top-left-radius: 10px;
+    border-top-right-radius: 10px;
+    border-bottom: 1px solid rgba(46, 43, 38, 0.08);
+}
+
+QTabWidget::pane {
+    border: none;
+    background-color: #f7f8f5;
+}
+
+QTabBar {
+    background: transparent;
+}
+
+QTabBar::tab {
+    background-color: transparent;
+    color: #6b7468;
+    border: 1px solid transparent;
+    border-radius: 8px;
+    padding: 6px 12px;
+    margin: 4px 2px;
+    min-width: 110px;
+    max-width: 210px;
+    font-size: 12px;
+}
+
+QTabBar::tab:hover {
+    background-color: rgba(91, 122, 89, 0.08);
+    color: #2c332b;
+}
+
+QTabBar::tab:selected {
+    background-color: #faf7f0;
+    color: #2e2b26;
+    border: 1px solid rgba(46, 43, 38, 0.08);
+}
+
+QTabBar::close-button {
+    subcontrol-position: right;
+    subcontrol-origin: padding;
+    margin: 2px 4px 2px 2px;
+    padding: 2px;
+    border-radius: 5px;
+    width: 14px;
+    height: 14px;
+}
+
+QTabBar::close-button:hover {
+    background-color: rgba(0, 0, 0, 0.08);
+}
+
+QPushButton#NewTabBtn, QPushButton#WinBtn, QPushButton#WinCloseBtn {
+    background-color: transparent;
+    border: none;
+    border-radius: 7px;
+    padding: 4px 8px;
+    font-size: 13px;
+    color: #5c655a;
+}
+
+QPushButton#NewTabBtn:hover, QPushButton#WinBtn:hover {
+    background-color: rgba(0, 0, 0, 0.06);
+    color: #1f241e;
+}
+
+QPushButton#WinCloseBtn:hover {
+    background-color: #e05d5d;
+    color: #ffffff;
+}
+
+/* Navigation Toolbar */
+QWidget#NavBar {
+    background-color: #f5f1e8;
+    border-bottom: 1px solid rgba(46, 43, 38, 0.08);
+}
+
+QPushButton#NavBtn {
+    background-color: transparent;
+    border: 1px solid transparent;
+    border-radius: 7px;
+    padding: 5px 8px;
+    font-size: 14px;
+    color: #4f574d;
+}
+
+QPushButton#NavBtn:hover {
+    background-color: rgba(91, 122, 89, 0.09);
+    color: #1f241e;
+}
+
+QPushButton#NavBtn:checked {
+    background-color: rgba(91, 122, 89, 0.14);
+    border: 1px solid {{ACCENT}};
+    color: {{ACCENT}};
+}
+
+/* Smart Omnibox */
+QWidget#OmniboxContainer {
+    background-color: #ebe6dc;
+    border: 1px solid rgba(46, 43, 38, 0.08);
+    border-radius: 10px;
+}
+
+QWidget#OmniboxContainer:focus-within {
+    background-color: #faf7f0;
+    border: 1px solid {{ACCENT}};
+}
+
+QLineEdit#Omnibox {
+    background: transparent;
+    border: none;
+    color: #2c332b;
+    font-size: 13px;
+    padding: 4px 6px;
+    selection-background-color: {{ACCENT}};
+    selection-color: #ffffff;
+}
+
+QLabel#HttpsBadge {
+    color: #5b7a59;
+    font-size: 12px;
+    padding-left: 6px;
+}
+
+QPushButton#ShieldBadge {
+    background-color: rgba(91, 122, 89, 0.1);
+    border: 1px solid rgba(91, 122, 89, 0.22);
+    border-radius: 6px;
+    color: #486346;
+    font-size: 11px;
+    font-weight: 500;
+    padding: 2px 8px;
+}
+
+QPushButton#ShieldBadge:hover {
+    background-color: rgba(91, 122, 89, 0.18);
+}
+
+QPushButton#BookmarkStar {
+    background: transparent;
+    border: none;
+    color: #7d867a;
+    font-size: 14px;
+    padding: 2px 6px;
+}
+
+QPushButton#BookmarkStar:hover {
+    color: #c28e3a;
+}
+
+/* Loading Progress Line */
+QProgressBar#LoadProgress {
+    background-color: transparent;
+    border: none;
+    max-height: 2px;
+    min-height: 2px;
+}
+
+QProgressBar#LoadProgress::chunk {
+    background-color: {{ACCENT}};
+}
+
+/* Bookmarks Bar */
+QWidget#BookmarksBar {
+    background-color: #f7f8f5;
+    border-bottom: 1px solid rgba(0, 0, 0, 0.06);
+}
+
+QPushButton#BookmarkItem {
+    background-color: transparent;
+    border: none;
+    border-radius: 6px;
+    padding: 4px 10px;
+    font-size: 12px;
+    color: #4f574d;
+}
+
+QPushButton#BookmarkItem:hover {
+    background-color: rgba(91, 122, 89, 0.09);
+    color: #1f241e;
+}
+
+/* Scratchpad Side Drawer */
+QWidget#ScratchpadDrawer {
+    background-color: #f7f8f5;
+    border-left: 1px solid rgba(0, 0, 0, 0.08);
+}
+
+QPlainTextEdit#ScratchpadEditor {
+    background-color: #ffffff;
+    border: 1px solid rgba(0, 0, 0, 0.08);
+    border-radius: 10px;
+    padding: 10px;
+    font-family: "JetBrains Mono", "Cascadia Code", monospace;
+    font-size: 12px;
+    color: #2c332b;
+}
+
+/* Find Bar & Download Drawer */
+QWidget#FindBar, QWidget#DownloadDrawer {
+    background-color: #ffffff;
+    border-top: 1px solid rgba(0, 0, 0, 0.08);
+}
+
+QLineEdit#FindInput {
+    background-color: #f4f6f1;
+    border: 1px solid rgba(0, 0, 0, 0.08);
+    border-radius: 8px;
+    padding: 4px 10px;
+    color: #2c332b;
+}
+
+QProgressBar#DownloadProgress {
+    background-color: #eef1ea;
+    border: 1px solid rgba(0, 0, 0, 0.08);
+    border-radius: 6px;
+    text-align: center;
+    font-size: 11px;
+    max-height: 18px;
+    color: #2c332b;
+}
+
+QProgressBar#DownloadProgress::chunk {
+    background-color: {{ACCENT}};
+    border-radius: 5px;
+}
+
+/* Command Palette Modal */
+QDialog#CommandPalette {
+    background-color: #ffffff;
+    border: 1px solid rgba(0, 0, 0, 0.12);
+    border-radius: 12px;
+}
+
+QLineEdit#PaletteInput {
+    background-color: #f4f6f1;
+    border: 1px solid rgba(0, 0, 0, 0.08);
+    border-radius: 8px;
+    padding: 10px 12px;
+    font-size: 14px;
+    color: #1f241e;
+}
+
+QListWidget#PaletteList {
+    background-color: transparent;
+    border: none;
+    outline: none;
+}
+
+QListWidget#PaletteList::item {
+    padding: 8px 12px;
+    border-radius: 8px;
+    color: #2c332b;
+}
+
+QListWidget#PaletteList::item:selected {
+    background-color: rgba(91, 122, 89, 0.12);
+    color: {{ACCENT}};
+}
+
+/* Slim Scrollbars */
+QScrollBar:vertical {
+    background: transparent;
+    width: 6px;
+    margin: 0px;
+}
+
+QScrollBar::handle:vertical {
+    background: rgba(0, 0, 0, 0.15);
+    border-radius: 3px;
+    min-height: 24px;
+}
+
+QScrollBar::handle:vertical:hover {
+    background: rgba(0, 0, 0, 0.28);
+}
+
+QScrollBar::add-line:vertical, QScrollBar::sub-line:vertical {
+    height: 0px;
+}

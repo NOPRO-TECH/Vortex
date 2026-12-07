@@ -1,0 +1,4 @@
+#!/bin/sh
+# Vortex Browser launcher for Nixel OS / Arch Linux
+export PYTHONPATH="/usr/lib/nixelos/vortex:${PYTHONPATH}"
+exec python3 -m vortex.app "$@"
